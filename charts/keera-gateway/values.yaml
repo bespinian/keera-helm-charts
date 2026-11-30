@@ -43,12 +43,12 @@ publicUrl: ""
 # without OIDC. Requires publicUrl with its scheme, which has to be https (or
 # http on localhost) and not an IP address, or the install fails. A passkey
 # belongs to that host name, so changing it later breaks every passkey.
-# See https://github.com/bespinian/keera-gateway/blob/main/docs/sso.md#passkeys.
+# See https://docs.keera.ch/operate/sign-on/#passkeys.
 passkeys: false
 
 # Single sign-on for the control panel. Without it the panel accepts only the
 # operator key, and audit entries cannot name a person.
-# See https://github.com/bespinian/keera-gateway/blob/main/docs/sso.md.
+# See https://docs.keera.ch/operate/sign-on/.
 oidc:
   # -- Turn on single sign-on.
   enabled: false

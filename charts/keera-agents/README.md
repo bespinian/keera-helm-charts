@@ -30,7 +30,7 @@ This installs keera-agents together with the internal PostgreSQL database, in th
 
    ```sh
    helm upgrade --install keera-agents oci://ghcr.io/bespinian/keera-helm-charts/keera-agents \
-     --version 0.1.4 \
+     --version 0.2.0 \
      --namespace keera-agents \
      --set publicUrl=https://agents.example.ch \
      --set gateway.url=https://keera.example.ch \
@@ -65,7 +65,7 @@ In that namespace the chart creates:
 
 Agents reach Keera Gateway at `gateway.internalUrl`. The NetworkPolicy allows the pods matching `agents.networkPolicy.gateway`, by default keera-gateway's pods in the release namespace on port 8080. Set `agents.networkPolicy.gateway.namespace` when the gateway runs in a namespace of its own, as in the quickstart. Add further destinations, such as an internal package proxy, to `agents.networkPolicy.extraEgress`.
 
-Isolation tiers need RuntimeClasses: set `agents.runtimeClasses.isolated` for gVisor and `agents.runtimeClasses.vm` for Kata. See [agents.md](https://github.com/bespinian/keera-agents/blob/main/docs/agents.md) for the hardening the cluster has to provide, such as `podPidsLimit` on the kubelet.
+Isolation tiers need RuntimeClasses: set `agents.runtimeClasses.isolated` for gVisor and `agents.runtimeClasses.vm` for Kata. See [Where agents run](https://docs.keera.ch/operate/kubernetes/#where-agents-run) for the hardening the cluster has to provide, such as `podPidsLimit` on the kubelet.
 
 ## Exposing keera-agents
 
@@ -82,7 +82,18 @@ With `database.type: external`, set `database.external.url` or reference a Secre
 
 ## Backups
 
-Back up the database, `KEERA_AGENTS_SECRET_KEY` and the agents' workspaces, the PVCs labelled `app.kubernetes.io/managed-by=keera-agents` in the agents' namespace, on the same schedule. See [install.md](https://github.com/bespinian/keera-agents/blob/main/docs/install.md#backups).
+Back up the database, `KEERA_AGENTS_SECRET_KEY` and the agents' workspaces, the PVCs labelled `app.kubernetes.io/managed-by=keera-agents` in the agents' namespace, on the same schedule. See [Back up and upgrade](https://docs.keera.ch/operate/agents/#back-up-and-upgrade).
+
+## Upgrading
+
+### To 0.2.0
+
+The chart now installs Keera Agents v0.6.0 instead of v0.2.0. Take a backup first: the control plane migrates the schema when it starts, and v0.2.0 does not start against the migrated database.
+
+- Upgrade Keera Gateway to v0.15.0 (keera-gateway chart 0.2.0) first. Signing in with the operator key needs it.
+- Boards are now squads, which breaks the API: `/api/v1/boards` is now `/api/v1/squads` and a card's `board_id` is now `squad_id`. On upgrade, every agent with a card on a board joins that board's squad. Other agents lose their board tools until you add them to a squad.
+
+See the [Keera Agents releases](https://github.com/bespinian/keera-agents/releases) for all changes.
 
 ## Values
 

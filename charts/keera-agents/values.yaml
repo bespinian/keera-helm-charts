@@ -58,7 +58,7 @@ taskTimeout: ""
 watchInterval: ""
 
 # What machine time costs, billed through the gateway. Empty is free.
-# See https://github.com/bespinian/keera-agents/blob/main/docs/billing.md.
+# See https://docs.keera.ch/operate/agents/#bill-machines.
 prices:
   # -- Price of a CPU hour. Empty is free.
   cpuHour: ""

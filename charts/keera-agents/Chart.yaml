@@ -1,10 +1,10 @@
 apiVersion: v2
 name: keera-agents
-version: 0.1.4
+version: 0.2.0
 description: Installs Keera Agents in a Kubernetes cluster.
 type: application
 home: https://keera.ch/en/agents
 sources:
   - https://github.com/bespinian/keera-agents
 icon: https://keera.ch/assets/img/keera-apple-touch-icon.png
-appVersion: "v0.2.0"
+appVersion: "v0.6.0"

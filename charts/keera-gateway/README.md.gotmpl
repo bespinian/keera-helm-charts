@@ -70,7 +70,18 @@ A provider's `name` ends up in every identity it writes, so do not change it lat
 
 Instead of a `clientSecret`, each of them can reference an existing Secret through `existingSecret` and `existingSecretKey`. Client secrets set in the values are stored in a separate `<release>-keera-gateway-oidc` Secret.
 
-The operator role is never assignable through the panel, so it comes from `oidc.operatorGroups` or from the email addresses in `operators`. See the [SSO documentation](https://github.com/bespinian/keera-gateway/blob/main/docs/sso.md) for the provider-specific setup.
+The operator role is never assignable through the panel, so it comes from `oidc.operatorGroups` or from the email addresses in `operators`. See the [sign-on documentation](https://docs.keera.ch/operate/sign-on/) for the provider-specific setup.
+
+## Upgrading
+
+### To 0.2.0
+
+The chart now installs Keera Gateway v0.15.0 instead of v0.14.0. The gateway migrates the database when it starts, so take a backup first. Check these before you upgrade, because each one stops the gateway from starting:
+
+- A Google provider needs `domains`, also as the single provider set through `oidc.issuer`.
+- Claude Haiku 4.5 left the price table, so a model in the models template file must not use it. Claude Haiku 5.5 replaces it.
+
+Sign-ins made with the operator key end at the upgrade, so sign in again with the key. See the [Keera Gateway releases](https://github.com/bespinian/keera-gateway/releases) for all changes.
 
 ## Values
 

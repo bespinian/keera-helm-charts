@@ -26,7 +26,7 @@ This installs the gateway together with the internal PostgreSQL database.
 
    ```sh
    helm upgrade --install keera-gateway oci://ghcr.io/bespinian/keera-helm-charts/keera-gateway \
-     --version 0.1.4 \
+     --version 0.2.0 \
      --namespace keera-gateway \
      --set credentials.existingSecret.name=keera-gateway-credentials \
      --set database.internal.existingSecret=keera-gateway-credentials
@@ -70,7 +70,18 @@ A provider's `name` ends up in every identity it writes, so do not change it lat
 
 Instead of a `clientSecret`, each of them can reference an existing Secret through `existingSecret` and `existingSecretKey`. Client secrets set in the values are stored in a separate `<release>-keera-gateway-oidc` Secret.
 
-The operator role is never assignable through the panel, so it comes from `oidc.operatorGroups` or from the email addresses in `operators`. See the [SSO documentation](https://github.com/bespinian/keera-gateway/blob/main/docs/sso.md) for the provider-specific setup.
+The operator role is never assignable through the panel, so it comes from `oidc.operatorGroups` or from the email addresses in `operators`. See the [sign-on documentation](https://docs.keera.ch/operate/sign-on/) for the provider-specific setup.
+
+## Upgrading
+
+### To 0.2.0
+
+The chart now installs Keera Gateway v0.15.0 instead of v0.14.0. The gateway migrates the database when it starts, so take a backup first. Check these before you upgrade, because each one stops the gateway from starting:
+
+- A Google provider needs `domains`, also as the single provider set through `oidc.issuer`.
+- Claude Haiku 4.5 left the price table, so a model in the models template file must not use it. Claude Haiku 5.5 replaces it.
+
+Sign-ins made with the operator key end at the upgrade, so sign in again with the key. See the [Keera Gateway releases](https://github.com/bespinian/keera-gateway/releases) for all changes.
 
 ## Values
 
@@ -167,6 +178,6 @@ The operator role is never assignable through the panel, so it comes from `oidc.
 | oidc.scopes | list | `[]` | Further scopes to request. |
 | oidc.signup | bool | `false` | Lets someone whose sign-in matches no organisation create one. |
 | operators | list | `[]` | Emails that are operators. The operator role is never assignable through the panel, the CLI or the API, so this and oidc.operatorGroups are the only two things that grant it. |
-| passkeys | bool | `false` | Lets administrators create accounts that sign in with a passkey, with or without OIDC. Requires publicUrl with its scheme, which has to be https (or http on localhost) and not an IP address, or the install fails. A passkey belongs to that host name, so changing it later breaks every passkey. See https://github.com/bespinian/keera-gateway/blob/main/docs/sso.md#passkeys. |
+| passkeys | bool | `false` | Lets administrators create accounts that sign in with a passkey, with or without OIDC. Requires publicUrl with its scheme, which has to be https (or http on localhost) and not an IP address, or the install fails. A passkey belongs to that host name, so changing it later breaks every passkey. See https://docs.keera.ch/operate/sign-on/#passkeys. |
 | publicUrl | string | `""` | The address a browser reaches the gateway on, without a path, such as https://keera.example.ch. Single sign-on returns to its /control/auth/callback, which every provider's client registration has to list, so it is required when oidc.enabled is true. Passkeys and payments need it too. |
 | upstreamPrivate | string | `""` | Host names inside the network that organisations may reach, such as keera-engine, or "none" or "all". Empty is all. Required with oidc.signup, by default a stranger's organisation reaches the whole private network. |
