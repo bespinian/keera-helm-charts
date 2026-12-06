@@ -24,13 +24,28 @@ This installs keera-agents together with the internal PostgreSQL database, in th
 
    The key names match the defaults of `credentials.existingSecret` and `database.internal.existingSecretPasswordKey`.
 
-2. Set two variables on Keera Gateway and restart it: `KEERA_AGENTS_URL`, the `publicUrl` below, and `KEERA_AGENTS_SERVICE_KEY`, the same value as in the Secret.
+2. Copy the service key to the gateway's Secret and set its `agentsUrl`, the `publicUrl` below:
+
+   ```sh
+   service_key="$(kubectl --namespace keera-agents get secret keera-agents-credentials \
+     -o jsonpath='{.data.KEERA_AGENTS_SERVICE_KEY}')"
+   kubectl --namespace keera-gateway patch secret keera-gateway-credentials \
+     --type merge -p "{\"data\":{\"KEERA_AGENTS_SERVICE_KEY\":\"$service_key\"}}"
+
+   helm upgrade keera-gateway oci://ghcr.io/bespinian/keera-helm-charts/keera-gateway \
+     --namespace keera-gateway \
+     --reset-then-reuse-values \
+     --set agentsUrl=https://agents.example.ch \
+     --set credentials.existingSecret.agentsServiceSecretKey=KEERA_AGENTS_SERVICE_KEY
+   ```
+
+   On a gateway installed some other way, set `KEERA_AGENTS_URL` and `KEERA_AGENTS_SERVICE_KEY` and restart it.
 
 3. Install the chart, referencing that Secret:
 
    ```sh
    helm upgrade --install keera-agents oci://ghcr.io/bespinian/keera-helm-charts/keera-agents \
-     --version 0.2.0 \
+     --version 0.2.1 \
      --namespace keera-agents \
      --set publicUrl=https://agents.example.ch \
      --set gateway.url=https://keera.example.ch \

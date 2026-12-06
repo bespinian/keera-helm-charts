@@ -295,9 +295,32 @@ address.
 {{- end }}
 
 {{/*
+Fails unless chatUrl and agentsUrl are http or https addresses without a path, as the gateway requires
+*/}}
+{{- define "keera-gateway.apps.validate" -}}
+{{- range $setting := list "chatUrl" "agentsUrl" }}
+{{- with get $.Values $setting }}
+{{- $u := urlParse (trimSuffix "/" .) }}
+{{- if or (not (has $u.scheme (list "http" "https"))) (not $u.host) $u.userinfo $u.path $u.query $u.fragment }}
+{{- fail (printf "%s must be an http or https address without a path, such as https://host.example.ch, not %q" $setting .) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- if and .Values.chatUrl (eq (trimSuffix "/" .Values.chatUrl) (trimSuffix "/" (default "" .Values.agentsUrl))) }}
+{{- fail "chatUrl and agentsUrl must differ, Keera Chat and Keera Agents each run on their own address" }}
+{{- end }}
+{{- with .Values.credentials }}
+{{- if and (not .existingSecret.name) .agentsServiceKey (lt (len .agentsServiceKey) 32) }}
+{{- fail "credentials.agentsServiceKey must be at least 32 characters" }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
 Fails on a missing or malformed setting, the gateway refuses to start with one
 */}}
 {{- define "keera-gateway.validate" -}}
 {{- include "keera-gateway.oidc.validate" . }}
 {{- include "keera-gateway.passkeys.validate" . }}
+{{- include "keera-gateway.apps.validate" . }}
 {{- end }}

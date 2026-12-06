@@ -1,0 +1,71 @@
+# Keera Chat Helm Chart
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+Keera Chat is a chat in the browser for the people behind a [Keera Gateway](../keera-gateway). People sign in with their Keera account, and every message goes through the gateway with their own key. Keera Chat keeps no state: conversations stay in the browser, so it needs no database or volume and runs as any number of replicas.
+
+## Quickstart
+
+This installs Keera Chat in the namespace `keera-chat`, next to a gateway installed with the keera-gateway chart in the namespace `keera-gateway`.
+
+1. Create a namespace and a Secret holding a randomly generated secret key:
+
+   ```sh
+   kubectl create namespace keera-chat
+
+   kubectl create secret generic keera-chat-credentials \
+     --namespace keera-chat \
+     --from-literal=KEERA_CHAT_SECRET_KEY="$(openssl rand -hex 32)"
+   ```
+
+   The key name matches the default of `credentials.existingSecret.secretSecretKey`.
+
+2. Let people sign in to Keera Chat by setting `chatUrl` on the gateway, the `publicUrl` below:
+
+   ```sh
+   helm upgrade keera-gateway oci://ghcr.io/bespinian/keera-helm-charts/keera-gateway \
+     --namespace keera-gateway \
+     --reset-then-reuse-values \
+     --set chatUrl=https://chat.example.ch
+   ```
+
+3. Install the chart, referencing that Secret and exposing Keera Chat at `publicUrl`:
+
+   ```sh
+   helm upgrade --install keera-chat oci://ghcr.io/bespinian/keera-helm-charts/keera-chat \
+     --version {{ template "chart.version" . }} \
+     --namespace keera-chat \
+     --set publicUrl=https://chat.example.ch \
+     --set gateway.url=https://keera.example.ch \
+     --set gateway.internalUrl=http://keera-gateway.keera-gateway.svc \
+     --set credentials.existingSecret.name=keera-chat-credentials \
+     --set ingress.enabled=true \
+     --set ingress.hostname=chat.example.ch \
+     --set ingress.tls=true
+   ```
+
+4. Wait for Keera Chat to become ready, then visit <https://chat.example.ch>:
+
+   ```sh
+   kubectl --namespace keera-chat rollout status deployment/keera-chat
+   ```
+
+Signing in sends the browser back to `publicUrl`, so Keera Chat works only there, not through a port-forward.
+
+## Exposing Keera Chat
+
+People reach Keera Chat at `publicUrl`, which must match `chatUrl` on the gateway. Expose it through `ingress` or `httpRoute`, and keep in mind:
+
+- Keera Chat runs at the root of its own host. Its addresses take no path.
+- Each request carries the whole conversation and its files, up to `maxBodyBytes` (32 MiB by default). Let the proxy accept that much, such as with `nginx.ingress.kubernetes.io/proxy-body-size: 32m` for ingress-nginx, whose default is 1 MiB.
+- Replies stream for as long as the model writes. The proxy must not buffer them or cut them short, such as with `nginx.ingress.kubernetes.io/proxy-buffering: "off"` and `nginx.ingress.kubernetes.io/proxy-read-timeout: "600"` for ingress-nginx.
+
+Set `gateway.internalUrl` and `agents.internalUrl` to the in-cluster Services to skip the public route.
+
+See [Run Keera Chat](https://docs.keera.ch/operate/chat/) for all settings.
+
+## Values
+
+{{ template "chart.valuesTable" . }}

@@ -1,0 +1,5 @@
+Set KEERA_CHAT_URL={{ .Values.publicUrl }} on Keera Gateway, so people can sign
+in to Keera Chat. With the keera-gateway chart, that is its chatUrl value.
+
+Visit {{ .Values.publicUrl }} to use Keera Chat. Signing in works only at that
+address, not through a port-forward.

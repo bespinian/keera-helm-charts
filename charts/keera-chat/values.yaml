@@ -1,0 +1,191 @@
+# -- Overrides the chart name.
+nameOverride: ""
+# -- Overrides the full name of the release's resources.
+fullnameOverride: ""
+
+# -- Secrets to pull the Keera Chat image with. See
+# https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+
+credentials:
+  # -- Encrypts the sign-in cookie, at least 16 characters. Required unless
+  # existingSecret.name is set.
+  secretKey: ""
+  existingSecret:
+    # -- Use this existing Secret instead. When set, secretKey above is ignored.
+    name: ""
+    # -- Key in the existing Secret holding the secret key.
+    secretSecretKey: KEERA_CHAT_SECRET_KEY
+
+# -- Required. The address a browser reaches Keera Chat on, without a path,
+# such as https://chat.example.ch. Set it on Keera Gateway as chatUrl too.
+publicUrl: ""
+
+gateway:
+  # -- Required. Keera Gateway as a browser reaches it, such as https://keera.example.ch.
+  url: ""
+  # -- Keera Gateway as Keera Chat reaches it, such as
+  # http://keera-gateway.keera-gateway.svc. Empty is gateway.url.
+  internalUrl: ""
+
+agents:
+  # -- Keera Agents as Keera Chat reaches it, such as
+  # http://keera-agents.keera-agents.svc. Empty is the gateway's agentsUrl.
+  internalUrl: ""
+
+# -- (bool) Marks the sign-in cookie Secure.
+# @default -- true when publicUrl is https
+secureCookies: ~
+
+# -- The largest request in bytes, at least 1048576. Empty is 33554432, 32 MiB.
+maxBodyBytes: ""
+
+# -- debug, info, warn or error. Empty is info.
+logLevel: ""
+# -- text or json. Empty is text.
+logFormat: ""
+
+# -- Further environment variables of the Keera Chat container.
+extraEnvVars: []
+# - name: HTTPS_PROXY
+#   value: http://proxy.internal:3128
+
+# -- Number of replicas. Keera Chat keeps no state, so any number works.
+replicaCount: 1
+
+image:
+  # -- Image of Keera Chat.
+  repository: ghcr.io/bespinian/keera-chat
+  # -- Image pull policy.
+  pullPolicy: IfNotPresent
+  # -- Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+serviceAccount:
+  # -- Create a ServiceAccount.
+  create: true
+  # -- Mount the ServiceAccount's API credentials. Keera Chat does not use them.
+  automount: false
+  # -- Annotations of the ServiceAccount.
+  annotations: {}
+  # -- Name of the ServiceAccount. Empty is the full name when create is true,
+  # and the namespace's default otherwise.
+  name: ""
+
+# -- Annotations of the pods.
+podAnnotations: {}
+# -- Labels of the pods.
+podLabels: {}
+
+# -- Security context of the pods.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- Security context of the Keera Chat container.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  # -- Type of the Service.
+  type: ClusterIP
+  # -- Port of the Service.
+  port: 80
+
+# Expose Keera Chat through an Ingress. It always routes /.
+# See https://kubernetes.io/docs/concepts/services-networking/ingress/
+ingress:
+  # -- Create an Ingress.
+  enabled: false
+  # -- IngressClass of the Ingress.
+  ingressClassName: ""
+  # -- Annotations of the Ingress.
+  annotations: {}
+  # -- Labels of the Ingress.
+  labels: {}
+  # -- Host name of the Ingress. Empty matches any host.
+  hostname: ""
+  # -- TLS for hostname and extraHosts from the Secret <fullname>-tls.
+  tls: false
+  # -- Further host names.
+  extraHosts: []
+  # - name: chat.example.com
+  # -- Further TLS entries.
+  extraTls: []
+  # - hosts:
+  #     - chat.example.com
+  #   secretName: chat-example-tls
+
+# Expose Keera Chat through a Gateway API HTTPRoute, which needs the Gateway
+# API CRDs and a controller. See https://gateway-api.sigs.k8s.io/guides/
+httpRoute:
+  # -- Create an HTTPRoute.
+  enabled: false
+  # -- Annotations of the HTTPRoute.
+  annotations: {}
+  # -- Labels of the HTTPRoute.
+  labels: {}
+  # -- Gateways the route attaches to.
+  parentRefs: []
+  # - name: gateway
+  #   namespace: gateway
+  #   sectionName: https
+  # -- Host names of the HTTPRoute. Empty matches any host.
+  hostnames: []
+  # -- Rules of the HTTPRoute. The backend is always the Keera Chat service;
+  # each rule may set matches, filters and timeouts.
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      # filters: []
+      # timeouts:
+      #   request: 10m
+
+# -- Resources of the Keera Chat container.
+resources: {}
+  # requests:
+  #   cpu: 50m
+  #   memory: 64Mi
+  # limits:
+  #   memory: 256Mi
+
+# See https://kubernetes.io/docs/concepts/workloads/autoscaling/
+autoscaling:
+  # -- Create a HorizontalPodAutoscaler, which then sets the replicas.
+  enabled: false
+  # -- The fewest replicas.
+  minReplicas: 1
+  # -- The most replicas.
+  maxReplicas: 100
+  # -- CPU utilization to scale at.
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# -- Further volumes of the pods.
+volumes: []
+  # - name: foo
+  #   secret:
+  #     secretName: mysecret
+  #     optional: false
+
+# -- Further volume mounts of the Keera Chat container.
+volumeMounts: []
+  # - name: foo
+  #   mountPath: "/etc/foo"
+  #   readOnly: true
+
+# -- Node selector of the pods.
+nodeSelector: {}
+
+# -- Tolerations of the pods.
+tolerations: []
+
+# -- Affinity of the pods.
+affinity: {}

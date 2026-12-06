@@ -3,6 +3,9 @@ Agents run in the namespace {{ include "keera-agents.agents.namespace" . }}.
 Set these on Keera Gateway and restart it:
   KEERA_AGENTS_URL={{ default "<publicUrl>" .Values.publicUrl }}
   KEERA_AGENTS_SERVICE_KEY=<the same value as credentials.serviceKey>
+With the keera-gateway chart, those are its agentsUrl and
+credentials.agentsServiceKey (or credentials.existingSecret.agentsServiceSecretKey)
+values.
 {{- if .Values.publicUrl }}
 
 Visit {{ .Values.publicUrl }} to use keera-agents.

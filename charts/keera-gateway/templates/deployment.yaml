@@ -1,5 +1,12 @@
 {{- include "keera-gateway.validate" . }}
 {{- $existing := .Values.credentials.existingSecret }}
+{{- /* Key in the credentials Secret holding the Keera Agents service key, empty leaves it out. */}}
+{{- $agentsServiceKey := "" }}
+{{- if $existing.name }}
+{{- $agentsServiceKey = $existing.agentsServiceSecretKey }}
+{{- else if .Values.credentials.agentsServiceKey }}
+{{- $agentsServiceKey = "KEERA_AGENTS_SERVICE_KEY" }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -60,6 +67,13 @@ spec:
                 secretKeyRef:
                   name: {{ include "keera-gateway.credentials.secretName" . }}
                   key: {{ if $existing.name }}{{ $existing.secretSecretKey }}{{ else }}KEERA_SECRET_KEY{{ end }}
+            {{- with $agentsServiceKey }}
+            - name: KEERA_AGENTS_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "keera-gateway.credentials.secretName" $ }}
+                  key: {{ . }}
+            {{- end }}
             # pgx falls back to PGPASSWORD when the URL holds no password, so it needs no URL encoding.
             - name: PGPASSWORD
               valueFrom:
@@ -70,6 +84,14 @@ spec:
               value: {{ include "keera-gateway.database.url" . | quote }}
             {{- with .Values.publicUrl }}
             - name: KEERA_PUBLIC_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.chatUrl }}
+            - name: KEERA_CHAT_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.agentsUrl }}
+            - name: KEERA_AGENTS_URL
               value: {{ . | quote }}
             {{- end }}
             {{- if .Values.passkeys }}
@@ -86,6 +108,9 @@ spec:
             {{- end }}
             {{- with include "keera-gateway.oidc.env" . | trim }}
             {{- . | nindent 12 }}
+            {{- end }}
+            {{- with .Values.gateway.extraEnvVars }}
+            {{- toYaml . | nindent 12 }}
             {{- end }}
           ports:
             - name: http

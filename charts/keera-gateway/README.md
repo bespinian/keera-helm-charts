@@ -26,7 +26,7 @@ This installs the gateway together with the internal PostgreSQL database.
 
    ```sh
    helm upgrade --install keera-gateway oci://ghcr.io/bespinian/keera-helm-charts/keera-gateway \
-     --version 0.2.0 \
+     --version 0.3.0 \
      --namespace keera-gateway \
      --set credentials.existingSecret.name=keera-gateway-credentials \
      --set database.internal.existingSecret=keera-gateway-credentials
@@ -72,6 +72,10 @@ Instead of a `clientSecret`, each of them can reference an existing Secret throu
 
 The operator role is never assignable through the panel, so it comes from `oidc.operatorGroups` or from the email addresses in `operators`. See the [sign-on documentation](https://docs.keera.ch/operate/sign-on/) for the provider-specific setup.
 
+## Keera Chat and Keera Agents
+
+Set `chatUrl` and `agentsUrl` to the `publicUrl` of [Keera Chat](../keera-chat) and [Keera Agents](../keera-agents). Keera Agents also needs its service key, in `credentials.agentsServiceKey` or `credentials.existingSecret.agentsServiceSecretKey`.
+
 ## Upgrading
 
 ### To 0.2.0
@@ -87,6 +91,10 @@ Sign-ins made with the operator key end at the upgrade, so sign in again with th
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| agentsUrl | string | `""` | The address a browser reaches Keera Agents on, without a path, such as https://agents.example.ch. Lets people sign in to Keera Agents, which also needs credentials.agentsServiceKey. Set it on Keera Agents as publicUrl too. |
+| chatUrl | string | `""` | The address a browser reaches Keera Chat on, without a path, such as https://chat.example.ch. Lets people sign in to Keera Chat. Set it on Keera Chat as publicUrl too. |
+| credentials.agentsServiceKey | string | `""` | Lets Keera Agents act on the gateway, the same value as its credentials.serviceKey, at least 32 characters. Empty turns it off. |
+| credentials.existingSecret.agentsServiceSecretKey | string | `""` | Key in the existing Secret holding the Keera Agents service key. Empty turns it off. |
 | credentials.existingSecret.name | string | `""` | Use this existing Secret instead. When set, operatorKey and secretKey above are ignored. |
 | credentials.existingSecret.operatorSecretKey | string | `"KEERA_OPERATOR_KEY"` | Key in the existing Secret holding the operator key. |
 | credentials.existingSecret.secretSecretKey | string | `"KEERA_SECRET_KEY"` | Key in the existing Secret holding the secret key. |
@@ -124,6 +132,7 @@ Sign-ins made with the operator key end at the upgrade, so sign in again with th
 | gateway.autoscaling.maxReplicas | int | `100` | The most replicas. |
 | gateway.autoscaling.minReplicas | int | `1` | The fewest replicas. |
 | gateway.autoscaling.targetCPUUtilizationPercentage | int | `80` | CPU utilization to scale at. |
+| gateway.extraEnvVars | list | `[]` | Further environment variables of the gateway container, for the settings this chart does not set, such as KEERA_REDIS_URL or a provider's key. See https://docs.keera.ch/operate/settings/. |
 | gateway.httpRoute.annotations | object | `{}` | Annotations of the HTTPRoute. |
 | gateway.httpRoute.enabled | bool | `false` | Create an HTTPRoute. |
 | gateway.httpRoute.hostnames | list | `[]` | Host names of the HTTPRoute. Empty matches any host. |

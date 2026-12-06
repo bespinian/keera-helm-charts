@@ -12,6 +12,9 @@ credentials:
   operatorKey: ""
   # -- Secret key. Required unless existingSecret.name is set.
   secretKey: ""
+  # -- Lets Keera Agents act on the gateway, the same value as its
+  # credentials.serviceKey, at least 32 characters. Empty turns it off.
+  agentsServiceKey: ""
   existingSecret:
     # -- Use this existing Secret instead. When set, operatorKey and secretKey
     # above are ignored.
@@ -20,6 +23,9 @@ credentials:
     operatorSecretKey: KEERA_OPERATOR_KEY
     # -- Key in the existing Secret holding the secret key.
     secretSecretKey: KEERA_SECRET_KEY
+    # -- Key in the existing Secret holding the Keera Agents service key. Empty
+    # turns it off.
+    agentsServiceSecretKey: ""
 
 # -- Emails that are operators. The operator role is never assignable through the
 # panel, the CLI or the API, so this and oidc.operatorGroups are the only two
@@ -38,6 +44,16 @@ upstreamPrivate: ""
 # list, so it is required when oidc.enabled is true. Passkeys and payments need
 # it too.
 publicUrl: ""
+
+# -- The address a browser reaches Keera Chat on, without a path, such as
+# https://chat.example.ch. Lets people sign in to Keera Chat. Set it on Keera
+# Chat as publicUrl too.
+chatUrl: ""
+
+# -- The address a browser reaches Keera Agents on, without a path, such as
+# https://agents.example.ch. Lets people sign in to Keera Agents, which also
+# needs credentials.agentsServiceKey. Set it on Keera Agents as publicUrl too.
+agentsUrl: ""
 
 # -- Lets administrators create accounts that sign in with a passkey, with or
 # without OIDC. Requires publicUrl with its scheme, which has to be https (or
@@ -235,6 +251,18 @@ gateway:
     # -- CPU utilization to scale at.
     targetCPUUtilizationPercentage: 80
     # targetMemoryUtilizationPercentage: 80
+
+  # -- Further environment variables of the gateway container, for the settings
+  # this chart does not set, such as KEERA_REDIS_URL or a provider's key. See
+  # https://docs.keera.ch/operate/settings/.
+  extraEnvVars: []
+  # - name: KEERA_REDIS_URL
+  #   value: redis://redis:6379/0
+  # - name: ANTHROPIC_API_KEY
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: keera-gateway-providers
+  #       key: ANTHROPIC_API_KEY
 
   # -- Further volumes of the pods.
   volumes: []

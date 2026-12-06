@@ -1,0 +1,63 @@
+{{- if .Values.ingress.enabled -}}
+{{- $ingress := .Values.ingress -}}
+{{- $fullName := include "keera-chat.fullname" . -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullName }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "keera-chat.labels" . | nindent 4 }}
+    {{- with $ingress.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $ingress.ingressClassName }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullName }}
+                port:
+                  number: {{ .Values.service.port }}
+      {{- with $ingress.hostname }}
+      host: {{ . | quote }}
+      {{- end }}
+    {{- range $ingress.extraHosts }}
+    - host: {{ .name | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullName }}
+                port:
+                  number: {{ $.Values.service.port }}
+    {{- end }}
+  {{- if or $ingress.tls $ingress.extraTls }}
+  tls:
+    {{- if $ingress.tls }}
+    - hosts:
+        {{- with $ingress.hostname }}
+        - {{ . | quote }}
+        {{- end }}
+        {{- range $ingress.extraHosts }}
+        - {{ .name | quote }}
+        {{- end }}
+      secretName: {{ $fullName }}-tls
+    {{- end }}
+    {{- with $ingress.extraTls }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+{{- end }}

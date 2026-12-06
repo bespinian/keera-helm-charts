@@ -1,0 +1,119 @@
+{{- include "keera-chat.validate" . }}
+{{- $existing := .Values.credentials.existingSecret }}
+{{- /* Optional settings, left out when empty so Keera Chat applies its own default. */}}
+{{- $optional := dict
+  "KEERA_CHAT_GATEWAY_INTERNAL_URL" .Values.gateway.internalUrl
+  "KEERA_CHAT_AGENTS_INTERNAL_URL" .Values.agents.internalUrl
+  "KEERA_CHAT_SECURE_COOKIES" .Values.secureCookies
+  "KEERA_CHAT_MAX_BODY_BYTES" .Values.maxBodyBytes
+  "KEERA_CHAT_LOG_LEVEL" .Values.logLevel
+  "KEERA_CHAT_LOG_FORMAT" .Values.logFormat
+}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "keera-chat.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "keera-chat.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "keera-chat.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- if not $existing.name }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "keera-chat.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "keera-chat.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: KEERA_CHAT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "keera-chat.credentials.secretName" . }}
+                  key: {{ if $existing.name }}{{ $existing.secretSecretKey }}{{ else }}KEERA_CHAT_SECRET_KEY{{ end }}
+            - name: KEERA_CHAT_PUBLIC_URL
+              value: {{ .Values.publicUrl | quote }}
+            - name: KEERA_CHAT_GATEWAY_URL
+              value: {{ .Values.gateway.url | quote }}
+            {{- range $name, $value := $optional }}
+            {{- /* A number from a values file is a float, which toString writes as 3.3554432e+07. */}}
+            {{- if kindIs "float64" $value }}
+            {{- $value = int64 $value }}
+            {{- end }}
+            {{- /* Not a truthiness check, which would drop secureCookies: false. */}}
+            {{- if and (not (kindIs "invalid" $value)) (ne (toString $value) "") }}
+            - name: {{ $name }}
+              value: {{ $value | toString | quote }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.extraEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              # Keera Chat listens on KEERA_CHAT_ADDR, which defaults to :8090.
+              containerPort: 8090
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.volumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

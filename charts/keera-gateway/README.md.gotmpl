@@ -72,6 +72,10 @@ Instead of a `clientSecret`, each of them can reference an existing Secret throu
 
 The operator role is never assignable through the panel, so it comes from `oidc.operatorGroups` or from the email addresses in `operators`. See the [sign-on documentation](https://docs.keera.ch/operate/sign-on/) for the provider-specific setup.
 
+## Keera Chat and Keera Agents
+
+Set `chatUrl` and `agentsUrl` to the `publicUrl` of [Keera Chat](../keera-chat) and [Keera Agents](../keera-agents). Keera Agents also needs its service key, in `credentials.agentsServiceKey` or `credentials.existingSecret.agentsServiceSecretKey`.
+
 ## Upgrading
 
 ### To 0.2.0
