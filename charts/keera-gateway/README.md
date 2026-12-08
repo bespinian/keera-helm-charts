@@ -132,6 +132,7 @@ Sign-ins made with the operator key end at the upgrade, so sign in again with th
 | gateway.autoscaling.maxReplicas | int | `100` | The most replicas. |
 | gateway.autoscaling.minReplicas | int | `1` | The fewest replicas. |
 | gateway.autoscaling.targetCPUUtilizationPercentage | int | `80` | CPU utilization to scale at. |
+| gateway.extraEnvFrom | list | `[]` | Secrets or ConfigMaps whose every key becomes an environment variable of the gateway container, such as a Secret holding all the providers' keys. Variables the chart or extraEnvVars set win over these. |
 | gateway.extraEnvVars | list | `[]` | Further environment variables of the gateway container, for the settings this chart does not set, such as KEERA_REDIS_URL or a provider's key. See https://docs.keera.ch/operate/settings/. |
 | gateway.httpRoute.annotations | object | `{}` | Annotations of the HTTPRoute. |
 | gateway.httpRoute.enabled | bool | `false` | Create an HTTPRoute. |

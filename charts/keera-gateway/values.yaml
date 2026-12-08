@@ -264,6 +264,16 @@ gateway:
   #       name: keera-gateway-providers
   #       key: ANTHROPIC_API_KEY
 
+  # -- Secrets or ConfigMaps whose every key becomes an environment variable of
+  # the gateway container, such as a Secret holding all the providers' keys.
+  # Variables the chart or extraEnvVars set win over these.
+  extraEnvFrom: []
+  # - secretRef:
+  #     name: keera-gateway-providers
+  # - configMapRef:
+  #     name: keera-gateway-settings
+  #   prefix: ""
+
   # -- Further volumes of the pods.
   volumes: []
     # - name: foo

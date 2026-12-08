@@ -112,6 +112,10 @@ spec:
             {{- with .Values.gateway.extraEnvVars }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          {{- with .Values.gateway.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
               # The gateway listens on KEERA_ADDR, which defaults to :8080.
