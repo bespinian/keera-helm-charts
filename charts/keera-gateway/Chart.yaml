@@ -1,10 +1,10 @@
 apiVersion: v2
 name: keera-gateway
-version: 0.3.1
+version: 0.3.2
 description: Installs Keera Gateway in a Kubernetes cluster.
 type: application
 home: https://keera.ch/en/gateway
 sources:
   - https://github.com/bespinian/keera-gateway
 icon: https://keera.ch/assets/img/keera-apple-touch-icon.png
-appVersion: "v0.15.0"
+appVersion: "v0.16.0"
