@@ -55,9 +55,11 @@ Keep the Secret when uninstalling the release: the database only accepts the pas
 
 ## Database
 
-The chart deploys a single PostgreSQL instance as a StatefulSet next to the gateway and wires up `KEERA_DATABASE_URL` automatically. Data is stored on a PersistentVolumeClaim, see `database.internal.persistence`.
+With `database.type: internal` (the default), the chart deploys a single PostgreSQL instance as a StatefulSet next to the gateway and wires up `KEERA_DATABASE_URL` automatically. Data is stored on a PersistentVolumeClaim, see `database.internal.persistence`.
 
 The password has no default, set either `database.internal.password` or `database.internal.existingSecret`. PostgreSQL applies the username, password and database name only when it initializes an empty data directory. Changing them later in the values does not update the existing database and breaks the gateway's connection.
+
+With `database.type: external`, the chart deploys no database. Set `database.external.url`, such as `postgres://keera:...@db:5432/keera_gateway?sslmode=require`, or reference a Secret holding it through `database.external.existingSecret` and `database.external.existingSecretUrlKey`.
 
 ## Single sign-on
 

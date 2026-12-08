@@ -26,7 +26,7 @@ This installs the gateway together with the internal PostgreSQL database.
 
    ```sh
    helm upgrade --install keera-gateway oci://ghcr.io/bespinian/keera-helm-charts/keera-gateway \
-     --version 0.3.0 \
+     --version 0.4.0 \
      --namespace keera-gateway \
      --set credentials.existingSecret.name=keera-gateway-credentials \
      --set database.internal.existingSecret=keera-gateway-credentials
@@ -55,9 +55,11 @@ Keep the Secret when uninstalling the release: the database only accepts the pas
 
 ## Database
 
-The chart deploys a single PostgreSQL instance as a StatefulSet next to the gateway and wires up `KEERA_DATABASE_URL` automatically. Data is stored on a PersistentVolumeClaim, see `database.internal.persistence`.
+With `database.type: internal` (the default), the chart deploys a single PostgreSQL instance as a StatefulSet next to the gateway and wires up `KEERA_DATABASE_URL` automatically. Data is stored on a PersistentVolumeClaim, see `database.internal.persistence`.
 
 The password has no default, set either `database.internal.password` or `database.internal.existingSecret`. PostgreSQL applies the username, password and database name only when it initializes an empty data directory. Changing them later in the values does not update the existing database and breaks the gateway's connection.
+
+With `database.type: external`, the chart deploys no database. Set `database.external.url`, such as `postgres://keera:...@db:5432/keera_gateway?sslmode=require`, or reference a Secret holding it through `database.external.existingSecret` and `database.external.existingSecretUrlKey`.
 
 ## Single sign-on
 
@@ -100,6 +102,9 @@ Sign-ins made with the operator key end at the upgrade, so sign in again with th
 | credentials.existingSecret.secretSecretKey | string | `"KEERA_SECRET_KEY"` | Key in the existing Secret holding the secret key. |
 | credentials.operatorKey | string | `""` | Operator key. Required unless existingSecret.name is set. |
 | credentials.secretKey | string | `""` | Secret key. Required unless existingSecret.name is set. |
+| database.external.existingSecret | string | `""` | Use an existing Secret for the URL instead. |
+| database.external.existingSecretUrlKey | string | `"url"` | Key in the existing Secret holding the URL. |
+| database.external.url | string | `""` | Connection URL, such as postgres://keera:...@db:5432/keera_gateway. Required unless existingSecret is set. |
 | database.internal.affinity | object | `{}` | Affinity of the pod. |
 | database.internal.database | string | `"keera_gateway"` | Database created on first start. |
 | database.internal.existingSecret | string | `""` | Use an existing Secret for the password instead of creating one. |
@@ -126,6 +131,7 @@ Sign-ins made with the operator key end at the upgrade, so sign in again with th
 | database.internal.shmSizeLimit | string | `"512Mi"` | Size limit of /dev/shm, PostgreSQL uses it for shared_buffers. |
 | database.internal.tolerations | list | `[]` | Tolerations of the pod. |
 | database.internal.username | string | `"keera"` | Superuser created on first start, also owner of the database below. |
+| database.type | string | `"internal"` | "internal" deploys a single PostgreSQL instance as part of this release, "external" uses database.external. |
 | fullnameOverride | string | `""` | Overrides the full name of the release's resources. |
 | gateway.affinity | object | `{}` | Affinity of the pods. |
 | gateway.autoscaling.enabled | bool | `false` | Create a HorizontalPodAutoscaler, which then sets the replicas. |

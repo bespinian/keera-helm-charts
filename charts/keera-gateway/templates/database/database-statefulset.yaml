@@ -1,3 +1,4 @@
+{{- if eq .Values.database.type "internal" }}
 {{- $database := .Values.database.internal }}
 {{- $persistence := $database.persistence }}
 {{- $pgIsReady := `["/bin/sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]` }}
@@ -128,3 +129,4 @@ spec:
           requests:
             storage: {{ $persistence.size | quote }}
   {{- end }}
+{{- end }}

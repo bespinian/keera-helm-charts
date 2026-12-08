@@ -297,7 +297,19 @@ gateway:
   affinity: {}
 
 database:
-  # The gateway's PostgreSQL instance, deployed as part of this release.
+  # -- "internal" deploys a single PostgreSQL instance as part of this release,
+  # "external" uses database.external.
+  type: "internal"
+  external:
+    # -- Connection URL, such as postgres://keera:...@db:5432/keera_gateway.
+    # Required unless existingSecret is set.
+    url: ""
+    # -- Use an existing Secret for the URL instead.
+    existingSecret: ""
+    # -- Key in the existing Secret holding the URL.
+    existingSecretUrlKey: url
+  # The gateway's PostgreSQL instance, deployed as part of this release when
+  # type is "internal".
   internal:
     image:
       # -- Image of PostgreSQL.

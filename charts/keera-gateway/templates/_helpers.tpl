@@ -113,6 +113,24 @@ password
 {{- end }}
 
 {{/*
+Name of the Secret holding the external database URL
+*/}}
+{{- define "keera-gateway.database.urlSecretName" -}}
+{{- default (include "keera-gateway.database.fullname" .) .Values.database.external.existingSecret }}
+{{- end }}
+
+{{/*
+Key in the Secret holding the external database URL
+*/}}
+{{- define "keera-gateway.database.urlSecretKey" -}}
+{{- if .Values.database.external.existingSecret }}
+{{- .Values.database.external.existingSecretUrlKey }}
+{{- else -}}
+url
+{{- end }}
+{{- end }}
+
+{{/*
 Escapes a URL user or path segment. urlquery escapes for a query string, where a space becomes "+"
 */}}
 {{- define "keera-gateway.database.urlEscape" -}}
@@ -320,6 +338,9 @@ Fails unless chatUrl and agentsUrl are http or https addresses without a path, a
 Fails on a missing or malformed setting, the gateway refuses to start with one
 */}}
 {{- define "keera-gateway.validate" -}}
+{{- if not (has .Values.database.type (list "internal" "external")) }}
+{{- fail (printf "database.type must be internal or external, not %q" .Values.database.type) }}
+{{- end }}
 {{- include "keera-gateway.oidc.validate" . }}
 {{- include "keera-gateway.passkeys.validate" . }}
 {{- include "keera-gateway.apps.validate" . }}

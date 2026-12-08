@@ -27,6 +27,9 @@ spec:
         {{- if not $existing.name }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
         {{- end }}
+        {{- if and (eq .Values.database.type "external") (not .Values.database.external.existingSecret) }}
+        checksum/database-secret: {{ include (print $.Template.BasePath "/database/database-external-secret.yaml") . | sha256sum }}
+        {{- end }}
         {{- if .Values.oidc.enabled }}
         checksum/oidc-secret: {{ include (print $.Template.BasePath "/oidc-secret.yaml") . | sha256sum }}
         {{- end }}
@@ -74,6 +77,7 @@ spec:
                   name: {{ include "keera-gateway.credentials.secretName" $ }}
                   key: {{ . }}
             {{- end }}
+            {{- if eq .Values.database.type "internal" }}
             # pgx falls back to PGPASSWORD when the URL holds no password, so it needs no URL encoding.
             - name: PGPASSWORD
               valueFrom:
@@ -82,6 +86,13 @@ spec:
                   key: {{ include "keera-gateway.database.passwordSecretKey" . }}
             - name: KEERA_DATABASE_URL
               value: {{ include "keera-gateway.database.url" . | quote }}
+            {{- else }}
+            - name: KEERA_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "keera-gateway.database.urlSecretName" . }}
+                  key: {{ include "keera-gateway.database.urlSecretKey" . }}
+            {{- end }}
             {{- with .Values.publicUrl }}
             - name: KEERA_PUBLIC_URL
               value: {{ . | quote }}
