@@ -35,7 +35,7 @@ This installs Keera Chat in the namespace `keera-chat`, next to a gateway instal
 
    ```sh
    helm upgrade --install keera-chat oci://ghcr.io/bespinian/keera-helm-charts/keera-chat \
-     --version 0.1.0 \
+     --version 0.1.1 \
      --namespace keera-chat \
      --set publicUrl=https://chat.example.ch \
      --set gateway.url=https://keera.example.ch \
