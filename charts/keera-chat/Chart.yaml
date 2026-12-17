@@ -1,10 +1,10 @@
 apiVersion: v2
 name: keera-chat
-version: 0.1.0
+version: 0.1.1
 description: Installs Keera Chat in a Kubernetes cluster.
 type: application
 home: https://keera.ch/en/chat
 sources:
   - https://github.com/bespinian/keera-chat
 icon: https://keera.ch/assets/img/keera-apple-touch-icon.png
-appVersion: "v0.4.0"
+appVersion: "v0.5.0"
